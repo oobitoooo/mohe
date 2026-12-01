@@ -1,0 +1,7 @@
+FROM D:/ai/dl/Qwen3.5-9B-Q4_K_M.gguf
+FROM D:/ai/dl/mmproj-F16.gguf
+
+PARAMETER num_ctx 32768
+PARAMETER temperature 1
+PARAMETER top_p 0.95
+PARAMETER top_k 20

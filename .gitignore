@@ -1,0 +1,28 @@
+# ---- 运行时产物，不进仓库 ----
+*.log
+*.out
+*.err
+agent-audit.jsonl
+agent-config.json
+webgate.token
+
+# ---- 模型与下载缓存，几十 GB ----
+models/
+ollama/
+dl/
+.backup/
+
+# ---- 用户工作区 ----
+work/
+
+# ---- 备份与临时 ----
+*.bak
+*.bak-*
+temp_*.ps1
+__pycache__/
+*.py[cod]
+
+# ---- 编辑器 ----
+.idea/
+.vscode/
+.DS_Store
