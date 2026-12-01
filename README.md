@@ -1,5 +1,8 @@
 # 墨匣（mohe）
 
+[![syntax](https://github.com/oobitoooo/mohe/actions/workflows/lint.yml/badge.svg)](https://github.com/oobitoooo/mohe/actions/workflows/lint.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 > 一台机器上的本地大模型，带联网检索和本机执行。
 
 Ollama 便携版 + 自写 Web UI，拆成三个组件：

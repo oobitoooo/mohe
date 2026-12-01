@@ -1,0 +1,61 @@
+name: syntax
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python 语法
+        shell: pwsh
+        run: |
+          $files = @("webgate.py", "registry-probe.py", "ui/make_icon.py")
+          $bad = 0
+          foreach ($f in $files) {
+            if (-not (Test-Path $f)) { Write-Host "缺失: $f"; $bad++; continue }
+            python -m py_compile $f
+            if ($LASTEXITCODE -ne 0) { Write-Host "语法错误: $f"; $bad++ }
+          }
+          if ($bad -gt 0) { exit 1 }
+          Write-Host "Python 全部通过"
+
+      - name: PowerShell 语法
+        shell: pwsh
+        run: |
+          $bad = 0
+          Get-ChildItem -Filter *.ps1 | ForEach-Object {
+            $err = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$err)
+            if ($err -and $err.Count) {
+              Write-Host "语法错误: $($_.Name)"
+              $err | ForEach-Object { Write-Host ("  " + $_.Message) }
+              $bad++
+            }
+          }
+          if ($bad -gt 0) { exit 1 }
+          Write-Host "PowerShell 全部通过"
+
+      - name: 检查硬编码路径
+        shell: pwsh
+        run: |
+          $hits = Get-ChildItem -Recurse -File -Include *.py,*.ps1,*.cmd,*.md |
+                  Where-Object { $_.FullName -notmatch '\\\.git\\' } |
+                  Select-String -Pattern 'D:\\ai\\|C:\\Users\\[A-Za-z0-9]+' -ErrorAction SilentlyContinue
+          if ($hits) {
+            $hits | ForEach-Object { Write-Host ("$($_.Path):$($_.LineNumber)  $($_.Line.Trim())") }
+            Write-Host "发现作者本机的绝对路径，开源前必须清掉"
+            exit 1
+          }
+          Write-Host "没有本机绝对路径"
